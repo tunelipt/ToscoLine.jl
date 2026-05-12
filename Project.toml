@@ -1,6 +1,6 @@
 name = "ToscoLine"
 uuid = "6122adf5-e259-4b05-8c62-5b0330e8c00d"
-version = "1.0.0-DEV"
+version = "0.1.0"
 authors = ["= <pjabardo@ipt.br> and contributors"]
 
 [deps]
