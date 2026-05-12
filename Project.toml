@@ -1,9 +1,19 @@
 name = "ToscoLine"
 uuid = "6122adf5-e259-4b05-8c62-5b0330e8c00d"
-authors = ["= <pjabardo@ipt.br> and contributors"]
 version = "1.0.0-DEV"
+authors = ["= <pjabardo@ipt.br> and contributors"]
+
+[deps]
+DAQMQTT = "c2ba2316-99fd-4ef4-be2e-b913c8e7121d"
+DAQespmcp = "f3e4bcfe-7d21-43ac-ae28-23b30559a756"
+Hotwire = "d5de4fbe-640e-469d-b7ad-3c69fc3f3f61"
+LabDaqConfig = "b1745ee5-fa00-4f0d-bceb-6dd31eba1690"
 
 [compat]
+DAQMQTT = "0.1.0"
+DAQespmcp = "0.1.0"
+Hotwire = "0.1.1"
+LabDaqConfig = "0.1.1"
 julia = "1.10"
 
 [extras]
