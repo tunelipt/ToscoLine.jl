@@ -1,0 +1,289 @@
+# Calibration configuration
+
+
+[calibr]
+# Basename for the files
+basename = "calibr"
+# Surface area of the test section (m2)
+area = 0.0004
+# Calibration velocity factor - how much should you multiply mean vel.
+fv = 1.0
+# Number of ramps for each calibration
+nramps = 3
+# Settings for flow controller for each calibration point
+pwm = [[255, 255, 255, 255],
+       [248, 255, 255, 255],
+       [240, 255, 255, 255],
+       [224, 255, 255, 255],
+       [224, 224, 255, 255],
+       [224, 224, 224, 255],
+       [224, 224, 224, 224],
+       [192, 192, 224, 224],
+       [192, 192, 192, 192],
+       [160, 160, 192, 192],
+       [160, 160, 160, 160],
+       [128, 128, 160, 160],
+       [128, 128, 128, 128],
+       [ 96,  96,  96,  96],
+       [ 64,  64,  64,  64],
+       [ 32,  32,  32,  32]]
+# Time to wait before measuring (s)
+twait = 10
+# Time on each point
+time = 20       
+
+[analoginput]
+ip = "localhost"
+port = 9541
+vref = 2.5
+
+# We are going to read all channels
+[analoginput.config]
+avg = 1
+period = 10
+fps = 2000
+
+[broker]
+ip = "192.168.0.180"
+port = 1883
+user=""
+password=""
+
+
+# Environmtal conditions
+[env]
+fluid = "Air"
+temperature = "env/T/T0"
+pressure = "env/P/P"
+
+[[flowmeter]]
+# MQTT Topic for PWM flow control
+topic = "pwm/PWM0"
+# PWM range - [minimum, maximium]
+range = [255, 0]
+[flowmeter.calibration]
+# Calibration coefficient
+coeffs = [0.0, 1.0]
+# Output unit
+unit = "m^3/s"
+# Calibration fluid
+fluid = "Air"
+# Calibration Temperature
+T = 273.15
+# Calibration pressure
+P = 101325
+[flowmeter.analoginput]
+# MQTT topic containing the analog input
+topic = "pwm/AI0"
+# Calibration coefficient
+coeffs = [0.0, 0.1]
+
+
+
+[[flowmeter]]
+topic = "pwm/PWM1"
+range = [255, 0]
+tag = "017093"
+[flowmeter.calibration]
+coeffs = [0.0, 1.0]
+fluid = "Air"
+T = 273.15
+P = 101325
+[flowmeter.analoginput]
+topic = "pwm/AI1"
+coeffs = [0.0, 0.1]
+
+
+[[flowmeter]]
+topic = "pwm/PWM2"
+range = [255, 0]
+tag = "017089"
+[flowmeter.calibration]
+coeffs = [0.0, 1.0]
+fluid = "Air"
+T = 273.15
+P = 101325
+[flowmeter.analoginput]
+topic = "pwm/AI2"
+coeffs = [0.0, 0.1]
+
+[[flowmeter]]
+topic = "pwm/PWM3"
+range = [255, 0]
+tag = "01709X"
+[flowmeter.calibration]
+coeffs = [0.0, 1.0]
+fluid = "Air"
+T = 273.15
+P = 101325
+[flowmeter.analoginput]
+topic = "pwm/AI3"
+coeffs = [0.0, 0.1]
+
+
+
+[[MQTTinit]]
+topic = "pwm/MEAS"
+value = "1"
+retain = true
+
+[[MQTTinit]]
+topic = "pwm/AVG"
+value = "20"
+retain = true
+
+[[MQTTinit]]
+topic = "pwm/PWM0"
+value = "255"
+retain = true
+
+[[MQTTinit]]
+topic = "pwm/PWM1"
+value = "255"
+retain = true
+
+[[MQTTinit]]
+topic = "pwm/PWM2"
+value = "255"
+retain = true
+
+[[MQTTinit]]
+topic = "pwm/PWM3"
+value = "255"
+retain = true
+
+
+
+
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 1
+channel = 1
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 2
+channel = 2
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 3
+channel = 3
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 4
+channel = 4
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 5
+channel = 5
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 6
+channel = 6
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 7
+channel = 7
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 8
+channel = 8
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 9
+channel = 9
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 10
+channel = 10
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 11
+channel = 11
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 12
+channel = 12
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 13
+channel = 13
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 14
+channel = 14
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 14
+channel = 14
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 15
+channel = 15
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 16
+channel = 16
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 17
+channel = 17
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 18
+channel = 18
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 19
+channel = 19
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 20
+channel = 20
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 21
+channel = 21
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 22
+channel = 22
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 23
+channel = 23
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 24
+channel = 24
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 25
+channel = 25
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 26
+channel = 26
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 27
+channel = 27
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 28
+channel = 28
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 29
+channel = 29
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 30
+channel = 30
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 31
+channel = 31
+[[probe]]
+R = {R0=5e3, B=3950, T0=298.15}
+bridge = 32
+channel = 32

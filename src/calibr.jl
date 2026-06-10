@@ -1,0 +1,156 @@
+
+# Calibration of probes
+using DAQCore
+using DAQHDF5
+using DAQSimpleScripts
+using MQTTClient
+using DAQMQTT
+using DAQespmcp
+
+mutable struct PwmControler <: AbstractOutputDev
+    devname::String
+    client::Any
+    toml::Dict{String,Any}
+    topics::Vector{String}
+    pwm::Vector{Vector{Int}}
+    actual_pwm::Vector{Int}
+end
+
+function PwmControler(devname, toml::Dict{String,Any})
+    pwm = [round.(Int, p) for p in toml["calibr"]["pwm"]]
+
+    topics = [f["topic"] for f in toml["flowmeter"]]
+
+    broker = toml["broker"]
+    
+    client = reconnect(toml["broker"])
+
+    return PwmControler(devname, client, toml, topics, pwm, [255,255,255,255])
+end
+
+function reconnect!(dev::PwmControler)
+    dev.client = reconnect(dev.toml["broker"])
+end
+
+function reconnect(broker::Dict{String,Any})
+    ip = broker["ip"]
+    if !haskey(broker, "port")
+        port = 1883
+    else
+        port = broker["port"]
+    end
+
+    if !haskey(broker, "user")
+        client, conn = MakeConnection(ip, port)
+    else
+        user = broker["user"]
+        password = broker["password"]
+        client, conn = MakeConnection(ip, port, user=User(user, password))
+    end
+
+    MQTTClient.connect(client, conn)
+    return client
+end
+
+    
+DAQCore.devname(dev::PwmControler) = dev.devname
+DAQCore.devtype(dev::PwmControler) = "PwmControler"
+DAQCore.numaxes(dev::PwmControler) = 1 #length(dev.topics)
+DAQCore.axesnames(dev::PwmControler) = ["idx"] #dev.topics
+
+function setpwm!(dev::PwmControler, pwm)
+    if length(pwm) != length(dev.topics)
+        error("Wrong number of PWMs")
+    end
+    N = length(dev.topics)
+    
+    for (i, p, topic) in zip(1:N, pwm, dev.topics)
+        pp = round(Int,p)
+        publish(dev.client, topic, string(pp), retain=true)
+        dev.actual_pwm[i] = pp
+    end
+
+end
+function DAQCore.moveto!(dev::PwmControler, idx)
+    i = round(Int,idx[1])
+    if i < 1 || i > length(dev.pwm)
+        error("No PWM point $i")
+    end
+
+    setpwm!(dev, dev.pwm[i])
+end
+
+DAQCore.devposition(dev::PwmControler) = dev.actual_pwm
+DAQCore.stopoutputdev(dev::PwmControler) = nothing
+DAQCore.waituntildone(dev::PwmControler) = nothing
+
+
+function create_dev(toml)
+    broker = toml["broker"]
+    ip = broker["ip"]
+    port = broker["port"]
+    user = broker["user"]
+    password = broker["password"]
+    
+    # Environmental conditions
+    env = toml["env"]
+    dev_patm = MQTTTopic("patm", env["pressure"], Float64; broker=ip, port=port,
+                         user=user, password=password, unit="Pa")
+    dev_temp = MQTTTopic("temp", env["temperature"], Float64; broker=ip, port=port,
+                         user=user, password=password, unit="°C")
+
+    # Flow meter
+    flow = toml["flowmeter"]
+    aitopic = [f["analoginput"]["topic"] for f in flow]
+    dev_flow = [MQTTTopic("Q$i", ai, Float64; broker=ip, port=port,
+                          user=user, password=password, unit="V")
+                for (i,ai) in enumerate(aitopic)]
+
+    # Analog input
+    aitoml = toml["analoginput"]
+    dev_ai = EspMcpClient(devname = "ai",
+                          ip = aitoml["ip"],
+                          port = aitoml["port"],
+                          vref = aitoml["vref"])
+    daqconfigdev(dev_ai, avg=1, period=10, fps=100)
+    
+    devices = [dev_temp; dev_patm; dev_flow; dev_ai]
+
+    dev = DeviceSet("devices", devices, 1)
+    publish(dev_flow[1].client, "pwm/AVG", "20"; retain=true)
+    publish(dev_flow[1].client, "pwm/MEAS", "1"; retain=true)
+    
+    
+    return dev
+end
+
+function config_dev(dev; time=10, avg=1, period=10)
+    ns = round(Int, time/(avg*period*1e-3))
+    ndev = length(dev.devices)
+
+    for i in 1:(ndev-1)
+        daqconfigdev(dev[i], time=time)
+    end
+    daqconfigdev(dev[ndev], avg=avg, period=period, fps=ns)
+    
+    
+end
+
+
+function calibrplan(toml)
+    controler = PwmControler("pwm", toml)
+    nramps = toml["calibr"]["nramps"]
+    npwm = length(controler.pwm)
+    idx_pts = repeat(collect(1:npwm), nramps)
+    pts = DaqPoints(idx=idx_pts)
+
+    return DaqPlan(controler, pts)
+    
+end
+
+
+
+function calibration(toml, sensor, path)
+    
+    
+end
