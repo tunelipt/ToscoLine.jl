@@ -9,13 +9,19 @@ DAQHDF5 = "3679571a-6675-409e-9618-c02a2349284e"
 DAQMQTT = "c2ba2316-99fd-4ef4-be2e-b913c8e7121d"
 DAQSimpleScripts = "39ba7910-02ad-4040-a45c-8568ce053524"
 DAQespmcp = "f3e4bcfe-7d21-43ac-ae28-23b30559a756"
+GLMakie = "e9467ef8-e4e7-5192-8a1a-b1aee30e663a"
 HDF5 = "f67ccb44-e63f-5c2f-98bd-6dc0ccc4ba2f"
 Hotwire = "d5de4fbe-640e-469d-b7ad-3c69fc3f3f61"
 LabDaqConfig = "b1745ee5-fa00-4f0d-bceb-6dd31eba1690"
 MQTTClient = "985f35cc-2c3d-4943-b8c1-f0931d5f0959"
+Psychro = "9516f557-4a54-5a79-b954-c272e753c77a"
+Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 
 [compat]
+GLMakie = "0.13.11"
 MQTTClient = "0.3.1"
+Psychro = "0.3.0"
+Statistics = "1.11.1"
 
 [extras]
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"

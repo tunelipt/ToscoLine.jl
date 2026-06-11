@@ -1,11 +1,14 @@
 
 # Calibration of probes
+using GLMakie
 using DAQCore
 using DAQHDF5
 using DAQSimpleScripts
 using MQTTClient
 using DAQMQTT
 using DAQespmcp
+using Psychro
+using Statistics
 
 mutable struct PwmControler <: AbstractOutputDev
     devname::String
@@ -149,8 +152,55 @@ function calibrplan(toml)
 end
 
 
+function makeviewfun(toml, isensor)
 
-function calibration(toml, sensor, path)
+    nflow = length(toml["flowmeter"])
+
+    fig=Figure()
+    ax = Axis(fig[1,1], xlabel="Velocidade (m/s)", ylabel="Tensão (V)")
+    U = Observable(Float64[])  
+    E = Observable(Float64[])
+    #rhon = Psychro.density(DryAir, 273.15, 101325.0)
+    Ua = Observable(Float64[])
+    Ea = Observable(Float64[])
     
+    scatter!(ax, U, E)
+
+    scatter!(ax, Ua, Ea, color=:red, markersize=10)
+    
+
+    #viewfun(i, X, point, params)
+    function calviewfun(i, X, point, params)
+        temp = mean(X["temp"][:]) + 273.15
+        patm = mean(X["temp"][:])
+        Q = 0.0
+        for i in 1:nflow
+            Q = Q + mean(X["Q$i"][:])
+        end
+        
+        e = mean(X["ai"][isensor])
+        Ua[] = [Q]
+        Ea[] = [e]
+        if i > 0
+            u1 = U[]
+            e1 = E[]
+            push!(u1, Q)
+            push!(e1, e)
+            U[] = u1
+            E[] = e1
+        end
+    end
+    return fig, calviewfun
+end
+function calibration(toml, dev, plan, sensor, fname)
+    
+    config = DaqConfig(sensor=sensor)
+    setup = ExperimentSetup(dev, plan, nothing, nothing)
+    fig, vfun = makeviewfun(toml, sensor)
+    experiment = DaqExpSingleFile(fname, config, setup, true)
+
+    display(fig)
+
+    execute_experiment(experiment, vfun, twait=10)
     
 end
