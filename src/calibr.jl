@@ -9,6 +9,7 @@ using DAQMQTT
 using DAQespmcp
 using Psychro
 using Statistics
+import Polynomials: Polynomial
 
 mutable struct PwmControler <: AbstractOutputDev
     devname::String
@@ -17,6 +18,7 @@ mutable struct PwmControler <: AbstractOutputDev
     topics::Vector{String}
     pwm::Vector{Vector{Int}}
     actual_pwm::Vector{Int}
+    #velfun::(Any
 end
 
 function PwmControler(devname, toml::Dict{String,Any})
@@ -31,6 +33,9 @@ function PwmControler(devname, toml::Dict{String,Any})
     return PwmControler(devname, client, toml, topics, pwm, [255,255,255,255])
 end
 
+function makevelfun(toml)
+    
+end
 function reconnect!(dev::PwmControler)
     dev.client = reconnect(dev.toml["broker"])
 end
@@ -157,30 +162,50 @@ function makeviewfun(toml, isensor)
     nflow = length(toml["flowmeter"])
 
     fig=Figure()
-    ax = Axis(fig[1,1], xlabel="Velocidade (m/s)", ylabel="Tensão (V)")
+    titulo = Observable("Sensor $isensor")
+    
+    ax = Axis(fig[1,1], xlabel="Velocidade (m/s)", ylabel="Tensão (V)",
+              title=titulo)
+    ax2 = Axis(fig[1,2], xlabel="Tempo (s)", ylabel="Tensão (V)")
+    
     U = Observable(Float64[])  
     E = Observable(Float64[])
     #rhon = Psychro.density(DryAir, 273.15, 101325.0)
     Ua = Observable(Float64[])
     Ea = Observable(Float64[])
+
+    Et = Observable(Point2{Float64}[])
+    
     
     scatter!(ax, U, E)
-
     scatter!(ax, Ua, Ea, color=:red, markersize=10)
-    
+
+    lines!(ax2, Et)
 
     #viewfun(i, X, point, params)
     function calviewfun(i, X, point, params)
+        titulo[] = "Ponto $i, sensor $isensor"
         temp = mean(X["temp"][:]) + 273.15
-        patm = mean(X["temp"][:])
-        Q = 0.0
-        for i in 1:nflow
-            Q = Q + mean(X["Q$i"][:])
-        end
+        patm = mean(X["patm"][:])
+        Qk = [mean(X["Q$k"][:]) for k in 1:nflow]
+        Q = sum(Qk)
         
-        e = mean(X["ai"][isensor])
+        ee  = X["ai"][isensor]
+        e = mean(ee)
+        t = samplingtimes(X["ai"])
+        
         Ua[] = [Q]
         Ea[] = [e]
+        Et[] = Point.(t, ee)
+
+        println("Temperatura: $temp")
+        println("Pressão: $patm")
+        println("Sensor $isensor: $e ± $(std(ee))")
+        println("Medidores de vazão:")
+        for k in 1:nflow
+            println("  Q[$k]: $(Qk[k])")
+        end
+        
         if i > 0
             u1 = U[]
             e1 = E[]
@@ -189,6 +214,9 @@ function makeviewfun(toml, isensor)
             U[] = u1
             E[] = e1
         end
+        autolimits!(ax)
+        autolimits!(ax2)
+        
     end
     return fig, calviewfun
 end
