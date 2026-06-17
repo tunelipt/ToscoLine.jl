@@ -1,6 +1,6 @@
 name = "ToscoLine"
 uuid = "6122adf5-e259-4b05-8c62-5b0330e8c00d"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["= <pjabardo@ipt.br> and contributors"]
 
 [deps]
@@ -14,12 +14,14 @@ HDF5 = "f67ccb44-e63f-5c2f-98bd-6dc0ccc4ba2f"
 Hotwire = "d5de4fbe-640e-469d-b7ad-3c69fc3f3f61"
 LabDaqConfig = "b1745ee5-fa00-4f0d-bceb-6dd31eba1690"
 MQTTClient = "985f35cc-2c3d-4943-b8c1-f0931d5f0959"
+Polynomials = "f27b6e38-b328-58d1-80ce-0feddd5e7a45"
 Psychro = "9516f557-4a54-5a79-b954-c272e753c77a"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 
 [compat]
 GLMakie = "0.13.11"
 MQTTClient = "0.3.1"
+Polynomials = "4.1.1"
 Psychro = "0.3.0"
 Statistics = "1.11.1"
 
