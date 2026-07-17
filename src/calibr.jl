@@ -110,13 +110,14 @@ function create_dev(toml)
     # Flow meter
     flow = toml["flowmeter"]
     aitopic = [f["analoginput"]["topic"] for f in flow]
-    dev_flow = [MQTTTopic("Q$i", ai, Float64; broker=ip, port=port,
+    aidevname = [f["devname"] for f in flow]
+    dev_flow = [MQTTTopic(dn, ai, Float64; broker=ip, port=port,
                           user=user, password=password, unit="V")
-                for (i,ai) in enumerate(aitopic)]
+                for (dn,ai) in zip(aidevname, aitopic)]
 
     # Analog input
     aitoml = toml["analoginput"]
-    dev_ai = EspMcpClient(devname = "ai",
+    dev_ai = EspMcpClient(devname = aitoml["devname"],
                           ip = aitoml["ip"],
                           port = aitoml["port"],
                           vref = aitoml["vref"])
@@ -160,7 +161,8 @@ end
 function makeviewfun(toml, isensor)
 
     nflow = length(toml["flowmeter"])
-
+    velfun = calibr_velocity(toml)
+    
     fig=Figure()
     titulo = Observable("Sensor $isensor")
     
@@ -187,6 +189,8 @@ function makeviewfun(toml, isensor)
         titulo[] = "Ponto $i, sensor $isensor"
         temp = mean(X["temp"][:]) + 273.15
         patm = mean(X["patm"][:])
+        Ux = velfun(X)
+        
         Qk = [mean(X["Q$k"][:]) for k in 1:nflow]
         Q = sum(Qk)
         
@@ -194,7 +198,7 @@ function makeviewfun(toml, isensor)
         e = mean(ee)
         t = samplingtimes(X["ai"])
         
-        Ua[] = [Q]
+        Ua[] = [Ux]
         Ea[] = [e]
         Et[] = Point.(t, ee)
 
@@ -209,7 +213,7 @@ function makeviewfun(toml, isensor)
         if i > 0
             u1 = U[]
             e1 = E[]
-            push!(u1, Q)
+            push!(u1, Ux)
             push!(e1, e)
             U[] = u1
             E[] = e1
@@ -230,5 +234,44 @@ function calibration(toml, dev, plan, sensor, fname)
     display(fig)
 
     execute_experiment(experiment, vfun, twait=10)
+    
+end
+
+function calibr_velocity(toml)
+
+    flow = toml["flowmeter"]
+    cal = toml["calibr"]
+    env = toml["env"]
+    
+    # Surface area of the wind tunnel
+    area = cal["area"]
+
+    # Velocity factor
+    fv = cal["fv"]
+
+    # Setup polynomials for computing mass flow rate from current
+    pflow = [Polynomial(f["calibration"]["coeffs"]) for f in flow]
+
+    # Setup polynomials for computing current from analog input voltage
+    pcurr = [Polynomial(f["analoginput"]["coeffs"])
+             for f in flow]
+    
+    # Function to            
+    function velocity(X)
+        T = mean(X["temp"][1]) + 273.15
+        P = mean(X["patm"][1])
+        rho = Psychro.density(DryAir, T, P)
+        mtot = 0.0
+        for (k,f) in enumerate(flow)
+            dn = f["devname"]
+            E = mean(X[dn][1])
+            I = pcurr[k](E)
+            m = pflow[k](I)
+            mtot += m
+        end
+
+        return fv * mtot / (rho * area)
+        
+    end
     
 end
