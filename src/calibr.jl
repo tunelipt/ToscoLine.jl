@@ -229,6 +229,7 @@ function calibration(toml, dev, plan, sensor, fname)
     config = DaqConfig(sensor=sensor)
     setup = ExperimentSetup(dev, plan, nothing, nothing)
     fig, vfun = makeviewfun(toml, sensor)
+    config_dev(dev)
     experiment = DaqExpSingleFile(fname, config, setup, true)
 
     display(fig)
